@@ -26,6 +26,9 @@ function exb_about_html() {
     if (strpos($host, 'www.') === 0) $host = substr($host, 4);
     if (!in_array($host, array('kurage.exbridge.jp', 'proto.exbridge.jp', 'exbridge.jp'), true)) return '';
     return <<<'EXB_ABOUT'
+<!-- xd-banner -->
+<aside aria-label="X-Direct のご案内" style="max-width:1080px;margin:28px auto 0;padding:0 16px;box-sizing:border-box;text-align:left"><div style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:2px solid #f0b429;border-radius:14px;background:#fff8e1;color:#1f2d38;box-sizing:border-box"><a href="https://www.exdirect.net/#ref=xd-bn-khazard" style="flex:none;line-height:0"><img src="https://exbridge.jp/images/kurage-mascot-cutout-300.webp" alt="Kurage" width="265" height="300" loading="lazy" style="width:64px;height:auto;display:block"></a><div style="flex:1;min-width:0"><p style="margin:0;font-size:16px;line-height:1.5;font-weight:700;color:#1f2d38">停電・浸水への備えに、発電機・水中ポンプ・投光器</p><p style="margin:2px 0 0;font-size:13px;line-height:1.6;color:#33414d">工具・計測機器の通販 <a href="https://www.exdirect.net/#ref=xd-bn-khazard" style="color:#0b5cad;font-weight:700">X-Direct（エックスダイレクト）</a>。このサイトを運営するエクスブリッジの通販です。</p><div><a href="https://www.exdirect.net/product-list/274#ref=xd-bn-khazard" style="display:inline-block;margin:6px 8px 0 0;padding:7px 14px;border-radius:999px;background:#d9480f;color:#fff;font-weight:700;font-size:14px;line-height:1.4;text-decoration:none">発電機 →</a><a href="https://www.exdirect.net/product-list/308#ref=xd-bn-khazard" style="display:inline-block;margin:6px 8px 0 0;padding:7px 14px;border-radius:999px;background:#d9480f;color:#fff;font-weight:700;font-size:14px;line-height:1.4;text-decoration:none">水中ポンプ →</a><a href="https://www.exdirect.net/product-list/292#ref=xd-bn-khazard" style="display:inline-block;margin:6px 8px 0 0;padding:7px 14px;border-radius:999px;background:#d9480f;color:#fff;font-weight:700;font-size:14px;line-height:1.4;text-decoration:none">投光器・作業灯 →</a></div></div></div></aside>
+<!-- /xd-banner -->
 <section class="exb-about" style="max-width:1080px;margin:32px auto 0;padding:18px 16px 8px;border-top:1px solid #d6dde3;font-size:13.5px;line-height:1.75;color:#33414d;background:transparent;box-sizing:border-box;text-align:left">
   <h2 style="font-size:15px;line-height:1.5;margin:0 0 6px;color:#1f2d38;font-weight:700">エクスブリッジについて</h2>
   <p style="margin:0 0 8px">このページは、名古屋のシステム開発会社・株式会社エクスブリッジが運営しています。AIを使って中小企業の業務システムを作り、保守契約・月額のシステム利用料・要件定義なしで使える買い切りの業務システムを <a href="https://kappstore.exbridge.jp/#ref=exb-about-khazard">Kurage App Store</a> で販売しています。</p>
@@ -40,6 +43,9 @@ function exb_about_html() {
   </dl>
   <p style="margin:0"><a href="https://exbridge.jp/profile.html#ref=exb-about-khazard">会社概要</a>　<a href="https://exbridge.jp/vibeblog/2026-11-03-exbridge-yameta-3tsu-hoshu-getsugaku-youken.html#ref=exb-about-khazard">エクスブリッジがやめた3つ</a>　<a href="https://exbridge.jp/ai-it-komon.html#ref=exb-about-khazard">AI-IT顧問</a>　<a href="https://exbridge.jp/contact.php#ref=exb-about-khazard">お問い合わせ</a></p>
 </section>
+<!-- xd-line -->
+<p style="max-width:1080px;margin:0 auto;padding:6px 16px 10px;font-size:13.5px;line-height:1.75;color:#33414d;box-sizing:border-box;text-align:left">エクスブリッジは、工具・計測機器の通販 <a href="https://www.exdirect.net/#ref=xd-line-khazard">X-Direct（エックスダイレクト）</a> も運営しています。</p>
+<!-- /xd-line -->
 EXB_ABOUT;
 }
 
