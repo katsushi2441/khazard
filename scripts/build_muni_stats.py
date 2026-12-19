@@ -5,7 +5,7 @@ A33 に市区町村コードが無いので、scripts/muni.py で address から
 `muni_stats` に集計を保存する。**地域ページに載せる数字はすべてここで実測した値**で、
 市名を差し替えただけの薄いページを作らないための土台。
 
-  cd /home/kojima/work/khazard && /usr/bin/python3 scripts/build_muni_stats.py
+  cd khazard && .venv/bin/python scripts/build_muni_stats.py
 """
 import os, re, sys, json, collections
 import psycopg2

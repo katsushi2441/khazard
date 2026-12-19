@@ -5,7 +5,7 @@
 総務省「全国地方公共団体コード」の Excel にある「政令指定都市」シートから、
 区だけを取り出して data/seirei_wards.json に保存する。
 
-  cd /home/kojima/work/khazard && /usr/bin/python3 scripts/fetch_wards.py
+  cd khazard && .venv/bin/python scripts/fetch_wards.py
 
 出典: 総務省 全国地方公共団体コード（令和6年1月1日更新）
   https://www.soumu.go.jp/denshijiti/code.html

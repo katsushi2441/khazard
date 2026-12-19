@@ -18,7 +18,7 @@
 出典表示で商用利用・加工が可。ただし**リンク先のハザードマップの著作権は各市町村**にあり、
 リンク先が最新版でないことがある（規約にその旨の明示あり）。画面にもそう書く。
 
-  cd /home/kojima/work/khazard && /usr/bin/python3 scripts/fetch_wagamachi.py
+  cd khazard && .venv/bin/python scripts/fetch_wagamachi.py
 """
 import os, sys, json, subprocess, urllib.request
 from concurrent.futures import ThreadPoolExecutor
