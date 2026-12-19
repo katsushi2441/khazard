@@ -46,12 +46,15 @@
 ## 使い方
 
 ```bash
-docker compose up -d                      # PostGIS
-python3 scripts/load_a33.py 23            # 愛知県だけ
-python3 scripts/load_a33.py all           # 全都道府県
+docker compose up -d                                  # PostGIS
+python3 -m venv .venv && .venv/bin/pip install fastapi "uvicorn[standard]" psycopg2-binary requests
+.venv/bin/python scripts/load_a33.py 23               # 愛知県だけ（all で全都道府県）
+.venv/bin/python scripts/build_muni_stats.py          # 必須。無いとアプリが起動しない（krefuge の DB が要る）
 systemctl --user start khazard.service
-curl 'http://127.0.0.1:18376/api/check?q=愛知県西尾市吉良町乙川藤兼'
+curl -G 'http://127.0.0.1:18376/api/check' --data-urlencode 'q=愛知県西尾市吉良町乙川藤兼'
 ```
+
+詳しい手順と注意（krefuge の DB の用意、ポートやパスワードの変え方）は `docs/SETUP.md` にあります。
 
 ## 地域ページ
 
