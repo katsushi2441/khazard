@@ -49,6 +49,23 @@ function exb_about_html() {
 EXB_ABOUT;
 }
 
+// 電子書籍『ハザードマップと防災AIチャットボットを作って分かったこと』の案内（2026-12-19）。
+// kurage.exbridge.jp で動いているときだけ出す。お客さまが自社のドメインに置いた版・proto などでは空を返す。
+function kbook_box_html($where) {
+    $host = strtolower((string)preg_replace('/:\d+$/', '', isset($_SERVER['HTTP_HOST']) ? (string)$_SERVER['HTTP_HOST'] : ''));
+    if ($host !== 'kurage.exbridge.jp') return '';
+    $where = preg_replace('/[^a-z0-9]/', '', strtolower((string)$where));
+    if ($where === '') $where = 'top';
+    $u = 'https://www.exdirect.net/mind/hazardmap-bousai-ai#ref=khazard-' . $where . '-book';
+    return '<!-- kbook-box --><a href="' . htmlspecialchars($u, ENT_QUOTES, 'UTF-8') . '" class="kbook-box noprint" style="display:flex;gap:14px;align-items:center;max-width:1000px;margin:16px auto;padding:14px 16px;box-sizing:border-box;text-decoration:none;color:#1f2d38;border:2px solid #ecd9a6;border-radius:12px;background:#fffaf0;text-align:left">'
+        . '<img src="https://www.exdirect.net/mind/pub/hazardmap-bousai-ai/cover.jpg" alt="電子書籍『ハザードマップと防災AIチャットボットを作って分かったこと』の表紙" width="72" height="115" loading="lazy" style="width:72px;height:auto;flex:none;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.15)">'
+        . '<span style="display:block;min-width:0"><span style="display:block;font-size:12px;font-weight:700;color:#7a5a00">防災データの調査と提言の本</span>'
+        . '<span style="display:block;font-size:17px;font-weight:800;line-height:1.45;color:#1f2d38;margin:2px 0 4px">ハザードマップと防災AIチャットボットを作って分かったこと</span>'
+        . '<span style="display:block;font-size:13.5px;line-height:1.7;color:#33414d">国と自治体のオープンデータを API で集めてこのハザードマップや防災AIチャットのシステムを作り、市区町村の資料と突き合わせた記録です。国のデータが自治体の更新から遅れていることや、住所で引けない PDF のハザードマップなど、作って分かったことと、国と自治体への提言をまとめました。</span>'
+        . '<span style="display:inline-block;margin-top:6px;font-size:13.5px;font-weight:700;color:#0b5d8f">本の中身を見る ▸</span></span></a><!-- /kbook-box -->';
+}
+
+
 $ch = curl_init($BACKEND . $path . $qs);
 $headers = array('X-Forwarded-Proto: https', 'X-Forwarded-Host: kurage.exbridge.jp');
 if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) { $headers[] = 'X-Forwarded-For: ' . $_SERVER['HTTP_X_FORWARDED_FOR']; }
@@ -79,6 +96,15 @@ if (stripos((string)$status . implode('', headers_list()), 'text/html') !== fals
     // 再販パートナー募集の枠（中身は kurage_web/partner-bar.js。kurage.exbridge.jp 以外では何も出さない）
     $tag .= '<script src="https://kurage.exbridge.jp/partner-bar.js" defer></script>';
     $body = str_replace('</head>', $tag . '</head>', $body);
+    // 電子書籍の案内（kurage.exbridge.jp だけ）。住所の判定結果（#r の入った枠）の直下に、ほかの画面は本文の最後に。地図の画面には出さない
+    $__seg = strtok(trim($path, '/'), '/');
+    if ($__seg !== 'map' && ($__book = kbook_box_html($__seg === false ? 'top' : $__seg)) !== '') {
+        $__p = strpos($body, '<div class="res" id="r"></div>');
+        if ($__p !== false) { $__p = strpos($body, '</div>', $__p + strlen('<div class="res" id="r"></div>')); if ($__p !== false) { $__p += 6; } }
+        if ($__p === false) { $__p = strripos($body, '</main>'); }
+        if ($__p === false) { $__p = strripos($body, '</body>'); }
+        if ($__p !== false) { $body = substr_replace($body, $__book, $__p, 0); }
+    }
     // 「エクスブリッジについて」の欄を本文の最後（</body> の直前）に。当社のサイト以外では空
     $__about = exb_about_html();
     $__p = strripos($body, '</body>');
