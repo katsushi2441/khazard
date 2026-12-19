@@ -13,7 +13,7 @@ import psycopg2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from muni import load_canon, extract, PREFS, load_wards, extract_ward
 
-DB = dict(host="127.0.0.1", port=55433, dbname="khazard", user="postgres",
+DB = dict(host=os.environ.get("KHAZARD_DB_HOST", "127.0.0.1"), port=int(os.environ.get("KHAZARD_DB_PORT", "55433")), dbname="khazard", user="postgres",
           password=os.environ.get("KHAZARD_DB_PASS", "khazard_local"))
 PREF_BY_CODE = {f"{i+1:02d}": p for i, p in enumerate(PREFS)}
 

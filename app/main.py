@@ -28,7 +28,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 
 PORT = int(os.environ.get("KHAZARD_PORT", "18376"))
-DB = dict(host="127.0.0.1", port=55433, dbname="khazard", user="postgres",
+DB = dict(host=os.environ.get("KHAZARD_DB_HOST", "127.0.0.1"), port=int(os.environ.get("KHAZARD_DB_PORT", "55433")), dbname="khazard", user="postgres",
           password=os.environ.get("KHAZARD_DB_PASS", "khazard_local"))
 GSI = "https://msearch.gsi.go.jp/address-search/AddressSearch"
 STALE_YEARS = 5     # これより古いデータを使ったら注意書きを出す

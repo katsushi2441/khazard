@@ -31,8 +31,8 @@ PostGIS が `127.0.0.1:55433` で起動します（コンテナ名 `khazard-db`�
 `KHAZARD_DB_PASS` 環境変数で変えられます（既定 `khazard_local`）。
 **外部に公開する場合は必ず変えてください。**
 
-- DB のポート `55433` は `docker-compose.yml` と `app/main.py`・`scripts/*.py` に固定で書かれています。
-  ほかのソフトが 55433 を使っている場合は、この3か所を同じ番号に直してください。
+- DB の接続先は `KHAZARD_DB_HOST`・`KHAZARD_DB_PORT`（既定 `127.0.0.1`・`55433`）で変えられます。
+  ほかのソフトが 55433 を使っている場合は、`docker-compose.yml` の番号を直し、同じ番号を `KHAZARD_DB_PORT` に指定します。
 - パスワードを変えた場合、取り込みスクリプトとアプリは **シェルの環境変数** から読みます
   （`.env` を自動では読みません）。手で実行するときは先に `export KHAZARD_DB_PASS=...` をしてください。
   systemd で常駐させるときは unit の `EnvironmentFile=` に書いた `.env` から読まれます。
@@ -87,7 +87,8 @@ DB を120秒待ったあと「muni_stats が空です」と表示して起動を
 
 1. `https://github.com/katsushi2441/krefuge` を取得し、その `docs/SETUP.md` の 3.・4.（避難所データの取得と
    `scripts/load_shelters.py --vintage ...`）を実行して `data/krefuge.db` を作る（400MB 程度・数分）。
-2. khazard の `scripts/muni.py` にある `KREFUGE_DB = "..."` を、1. で作った `krefuge.db` の絶対パスに直す。
+2. khazard と krefuge を同じフォルダの中に並べて取得していれば、そのまま読めます（既定は `../krefuge/data/krefuge.db`）。
+   別の場所にあるときは、`KHAZARD_KREFUGE_DB` に `krefuge.db` の絶対パスを指定します。
 
 `unable to open database file` と出る場合は、2. のパスが合っていません。
 

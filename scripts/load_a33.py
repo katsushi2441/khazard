@@ -44,7 +44,7 @@ ZONE_KIND = {1: '土砂災害警戒区域（イエローゾーン）',
              2: '土砂災害特別警戒区域（レッドゾーン）'}
 PHENOMENON = {1: '急傾斜地の崩壊', 2: '土石流', 3: '地すべり'}
 
-DB = dict(host='127.0.0.1', port=55433, dbname='khazard', user='postgres',
+DB = dict(host=os.environ.get('KHAZARD_DB_HOST', '127.0.0.1'), port=int(os.environ.get('KHAZARD_DB_PORT', '55433')), dbname='khazard', user='postgres',
           password=os.environ.get('KHAZARD_DB_PASS', 'khazard_local'))
 
 DDL = """

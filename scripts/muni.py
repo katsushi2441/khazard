@@ -15,7 +15,9 @@ A33（土砂災害警戒区域）には市区町村コードが無く、`address
 """
 import re, sqlite3, collections
 
-KREFUGE_DB = "/home/kojima/work/krefuge/data/krefuge.db"
+import os as _os0
+# 全国地方公共団体コードの表は Kurage 避難所マップ（krefuge）のDBから読む。場所は KHAZARD_KREFUGE_DB で指定
+KREFUGE_DB = _os0.environ.get("KHAZARD_KREFUGE_DB", _os0.path.join(_os0.path.dirname(_os0.path.abspath(__file__)), "..", "..", "krefuge", "data", "krefuge.db"))
 # `.{2,3}県` で書くと「西諸県郡高原町」の「西諸県」を県名として食う（実測）。47個を列挙する。
 PREFS = ("北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 "
          "新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 "
