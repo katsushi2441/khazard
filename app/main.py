@@ -402,7 +402,7 @@ th{background:#f4f8fb;width:32%;font-weight:700}
 
 <!--kurage-only--><h2>自社サーバーに置く（買い切り版）</h2>
 <p>同じ仕組みを自社のサーバーで動かせます。ソースコード同梱・MITライセンス・外部の有料APIなしで、追加費用はかかりません。</p>
-<p><a class="cta" href="https://kappstore.exbridge.jp/app.php?id=02b945f9c87c9d86&amp;ref=khazard-lp">買い切り版を見る（税込55,000円）</a></p><!--/kurage-only-->
+<p><a class="cta" href="https://kappstore.exbridge.jp/app.php?id=02b945f9c87c9d86&amp;ref=khazard-lp">買い切り版を見る（税込110,000円）</a></p><!--/kurage-only-->
 </section>
 
 <p style="font-size:12.5px;color:#7d8a97;margin-top:10px">議員・政党事務所の方へ: このページを事務所の名前で運用できます → <a href="/bousai-giin.html">地域防災情報サービス</a></p>
@@ -1174,7 +1174,7 @@ def area(slug: str):
               'ソースコード同梱・MITライセンス・月額なし。国土数値情報の土砂災害警戒区域179万区域を同梱していて、'
               '判定は置いた場所で完結します（外部の有料APIは使いません）。</p>'
               '<p><a class="cta" href="https://kappstore.exbridge.jp/app.php?id=02b945f9c87c9d86&amp;ref=khazard-area">'
-              'オンプレミス版を見る（税込55,000円）</a></p><!--/kurage-only-->'
+              'オンプレミス版を見る（税込110,000円）</a></p><!--/kurage-only-->'
               # **いちばん人が来るページに、いちばん単価の高い商品の案内を置く。**
               # 2026-09-24 実測: khazard の市区町村ページは28日で45クリック稼いでいるのに、
               # AI-IT顧問契約への導線が0本だった（krefuge のトップにだけ付いていた）。
@@ -1248,7 +1248,7 @@ _LLMS_BODY = """# Kurage 土砂災害ハザードマップ
 
 ## 買い切り版
 - 商品ページ: https://kappstore.exbridge.jp/app.php?id=02b945f9c87c9d86
-- 税込55,000円。ソースコード（MIT）・データ取り込みスクリプト・設置手順書を同梱。自社サーバーで動かせる。
+- 税込110,000円。ソースコード（MIT）・データ取り込みスクリプト・設置手順書を同梱。自社サーバーで動かせる。
 
 ## 関連（同じ運営の防災ツール）
 - 洪水・内水・高潮: https://kurage.exbridge.jp/kflood.php/
@@ -1402,7 +1402,7 @@ th{background:#eef6f5;white-space:nowrap}
 </form>
 <p class="muted" style="margin-top:16px">背景地図: 国土地理院 淡色地図。区域: 国土数値情報「土砂災害警戒区域データ(A33)」国土交通省を加工して作成。<br>
 本サービスの判定は参考情報です。宅地建物取引業法の重要事項説明など、根拠を示す必要がある用途には使えません。</p>
-<!--kurage-only--><p class="muted" style="margin-top:14px">このシステムは買い切りで自社サーバーに設置できます → <a href="https://kappstore.exbridge.jp/app.php?id=02b945f9c87c9d86&amp;ref=khazard-map" target="_blank" rel="noopener" style="color:#0a726b">Kurage 土砂災害ハザードマップ（税込55,000円・ソースコード同梱）</a></p><!--/kurage-only-->
+<!--kurage-only--><p class="muted" style="margin-top:14px">このシステムは買い切りで自社サーバーに設置できます → <a href="https://kappstore.exbridge.jp/app.php?id=02b945f9c87c9d86&amp;ref=khazard-map" target="_blank" rel="noopener" style="color:#0a726b">Kurage 土砂災害ハザードマップ（税込110,000円・ソースコード同梱）</a></p><!--/kurage-only-->
 </main>
 <script>
 var BASE='../';
