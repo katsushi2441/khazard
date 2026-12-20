@@ -62,8 +62,30 @@ function kbook_box_html($where) {
         . '<span style="display:block;min-width:0"><span style="display:block;font-size:12px;font-weight:700;color:#7a5a00">防災データの調査と提言の本</span>'
         . '<span style="display:block;font-size:17px;font-weight:800;line-height:1.45;color:#1f2d38;margin:2px 0 4px">ハザードマップと防災AIチャットボットを作って分かったこと</span>'
         . '<span style="display:block;font-size:13.5px;line-height:1.7;color:#33414d">国と自治体のオープンデータを API で集めてこのハザードマップや防災AIチャットのシステムを作り、市区町村の資料と突き合わせた記録です。国のデータが自治体の更新から遅れていることや、住所で引けない PDF のハザードマップなど、作って分かったことと、国と自治体への提言をまとめました。</span>'
-        . '<span style="display:inline-block;margin-top:6px;font-size:13.5px;font-weight:700;color:#0b5d8f">本の中身を見る ▸</span></span></a><!-- /kbook-box -->';
+        . '<span style="display:inline-block;margin-top:6px;font-size:13.5px;font-weight:700;color:#0b5d8f">本の中身を見る ▸</span></span></a><!-- /kbook-box -->' . '<p class="noprint" style="max-width:1000px;margin:-8px auto 16px;padding:0 4px;box-sizing:border-box;font-size:13px;line-height:1.7;color:#33414d;text-align:left">この本のもとになった調べの一部は、ブログ <a href="https://exbridge.jp/vibeblog/2026-12-19-hazardmap-bousai-ai-chatbot-tsukutte-wakatta.html#ref=kurage-khazard-exbridge-blog">ハザードマップと防災AIチャットボットを作って分かったこと（exbridge.jp）</a> にも書いています。</p>';
 }
+
+// 停電への備えの案内（2026-12-21）。X-Direct（www.exdirect.net）の停電対策の記事・電菱/未来舎の電源機器と、
+// 電子書籍『サブバッテリーの組み方』へ。ref は kurage-khazard-<行き先>。kurage.exbridge.jp で動いているときだけ出す。
+function kteiden_box_html() {
+    $host = strtolower((string)preg_replace('/:\d+$/', '', isset($_SERVER['HTTP_HOST']) ? (string)$_SERVER['HTTP_HOST'] : ''));
+    if ($host !== 'kurage.exbridge.jp') return '';
+    $r = 'kurage-khazard-';
+    $btn = 'display:inline-block;margin:6px 8px 0 0;padding:7px 14px;border-radius:999px;background:#fff;border:1px solid #e0b84a;color:#7a4a00;font-weight:700;font-size:13.5px;line-height:1.4;text-decoration:none';
+    return '<!-- kteiden-box --><aside class="kteiden-box noprint" aria-label="停電への備え" style="max-width:1000px;margin:16px auto;padding:14px 16px;box-sizing:border-box;border:2px solid #f0b429;border-radius:12px;background:#fff8e1;color:#1f2d38;text-align:left;overflow-wrap:anywhere">'
+        . '<span style="display:block;font-size:12px;font-weight:700;color:#7a5a00">停電への備え</span>'
+        . '<span style="display:block;font-size:17px;font-weight:800;line-height:1.45;margin:2px 0 4px">停電のときに、バッテリーから家電の電気を取る</span>'
+        . '<span style="display:block;font-size:13.5px;line-height:1.7;color:#33414d">土砂災害や大雨のあとは、家が無事でも停電が続くことがあります。バッテリーと正弦波インバーターがあれば、スマートフォンの充電や照明に使えます。このサイトを運営するエクスブリッジの通販 X-Direct（エックスダイレクト）で、電菱・未来舎のインバーターや充電器を扱っています。</span>'
+        . '<span style="display:block">'
+        . '<a href="https://www.exdirect.net/guide/teiden-sonae-inverter-ups#ref=' . $r . 'exdirect-guide" style="' . $btn . '">停電への備え方を読む →</a>'
+        . '<a href="https://www.exdirect.net/product-group/904#ref=' . $r . 'exdirect-denryo" style="' . $btn . '">電菱の電源機器 →</a>'
+        . '<a href="https://www.exdirect.net/product-group/905#ref=' . $r . 'exdirect-miraisha" style="' . $btn . '">未来舎の電源機器 →</a></span>'
+        . '<a href="https://www.exdirect.net/mind/sub-battery#ref=' . $r . 'exdirect-subbattery" style="display:flex;gap:12px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px dashed #e0b84a;text-decoration:none;color:#1f2d38">'
+        . '<img src="https://www.exdirect.net/mind/pub/sub-battery/cover.jpg" alt="電子書籍『サブバッテリーの組み方』の表紙" width="48" height="77" loading="lazy" style="width:48px;height:auto;flex:none;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.15)">'
+        . '<span style="display:block;min-width:0;font-size:13.5px;line-height:1.6"><b style="font-size:14.5px">電子書籍『サブバッテリーの組み方』</b><br>使う電気の量からバッテリーの容量を計算し、走行充電器・インバーターをつなぐまでを配線図つきでまとめました。<span style="font-weight:700;color:#0b5d8f">本の中身を見る ▸</span></span></a>'
+        . '</aside><!-- /kteiden-box -->';
+}
+
 
 
 $ch = curl_init($BACKEND . $path . $qs);
@@ -99,6 +121,7 @@ if (stripos((string)$status . implode('', headers_list()), 'text/html') !== fals
     // 電子書籍の案内（kurage.exbridge.jp だけ）。住所の判定結果（#r の入った枠）の直下に、ほかの画面は本文の最後に。地図の画面には出さない
     $__seg = strtok(trim($path, '/'), '/');
     if ($__seg !== 'map' && ($__book = kbook_box_html($__seg === false ? 'top' : $__seg)) !== '') {
+        $__book .= kteiden_box_html();
         $__p = strpos($body, '<div class="res" id="r"></div>');
         if ($__p !== false) { $__p = strpos($body, '</div>', $__p + strlen('<div class="res" id="r"></div>')); if ($__p !== false) { $__p += 6; } }
         if ($__p === false) { $__p = strripos($body, '</main>'); }
