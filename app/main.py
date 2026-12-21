@@ -680,6 +680,32 @@ def _muni_of(slug):
     return d
 
 
+# ---- AI の検索に出典として引かれる形（2026-12-21）。全ページ共通 ----
+# 冒頭の要約の直後に「出典・データ時点・件数」の1行、構造化データに元データ（A33）の Dataset。
+# FAQPage は、本文によくある質問を出すページ（faq を渡したとき）だけに付ける（本文に無い Q&A を入れない）。
+A33_ASOF = "2026-03-06"
+A33_URL = "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A33.html"
+
+
+def _meta_line(extra=""):
+    y, m, d = A33_ASOF.split("-")
+    return ('<p class="src" style="margin:-6px 0 14px">出典: <a href="%s" rel="noopener">国土数値情報（土砂災害警戒区域データ A33）</a>国土交通省'
+            '／データ時点: <time datetime="%s">%s年%s月%s日</time>%s</p>'
+            % (A33_URL, A33_ASOF, y, int(m), int(d), ("／" + extra) if extra else ""))
+
+
+def _with_meta(body, extra=""):
+    """最初の <p class="lead">…</p> の直後に出典の1行を入れる。"""
+    i = body.find('<p class="lead">')
+    j = body.find("</p>", i) if i >= 0 else -1
+    return body if j < 0 else body[:j + 4] + _meta_line(extra) + body[j + 4:]
+
+
+def _faq_block(faq):
+    return ('<section class="doc"><h2>よくある質問</h2><dl class="faq">%s</dl></section>'
+            % "".join("<dt>%s</dt><dd>%s</dd>" % (html_escape(q), html_escape(a)) for q, a in faq))
+
+
 def _area_head(city, slug, desc, title=None, faq=None):
     url = "https://kurage.exbridge.jp/khazard.php/area/" + slug
     title = title or (city + "のハザードマップ｜土砂災害警戒区域を住所から調べる | Kurage")
@@ -690,12 +716,15 @@ def _area_head(city, slug, desc, title=None, faq=None):
         {"@type": "ListItem", "position": 1, "name": "Kurage 土砂災害ハザードマップ",
          "item": "https://kurage.exbridge.jp/khazard.php/"},
         {"@type": "ListItem", "position": 2, "name": city, "item": url}]}, ensure_ascii=False)
-    faq = faq or [("%sのハザードマップ（土砂災害）はどこで調べられますか？" % city,
-                   "このページで%sの住所を入れると、土砂災害警戒区域（イエロー／レッド）の内外が表示されます。"
-                   "国土交通省のデータにもとづく参考情報で、最終確認は自治体の最新ハザードマップで行ってください。" % city)]
     faq_ld = json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q,
-         "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}, ensure_ascii=False)
+         "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}, ensure_ascii=False) if faq else ""
+    page_ld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": title, "url": url,
+                          "description": desc, "inLanguage": "ja",
+                          "isBasedOn": {"@type": "Dataset", "name": "国土数値情報 土砂災害警戒区域データ（A33）",
+                                        "creator": {"@type": "GovernmentOrganization", "name": "国土交通省"},
+                                        "temporalCoverage": A33_ASOF, "dateModified": A33_ASOF, "url": A33_URL},
+                          "citation": A33_URL}, ensure_ascii=False)
     return ('<!doctype html><html lang="ja"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             "<title>" + title + "</title>"
@@ -708,7 +737,8 @@ def _area_head(city, slug, desc, title=None, faq=None):
             '<meta property="og:image" content="https://kurage.exbridge.jp/pv/khazard-pv-poster.jpg">'
             '<meta name="twitter:card" content="summary_large_image">'
             '<script type="application/ld+json">' + bc + '</script>'
-            '<script type="application/ld+json">' + faq_ld + '</script>' + ga)
+            '<script type="application/ld+json">' + page_ld + '</script>'
+            + ('<script type="application/ld+json">' + faq_ld + '</script>' if faq_ld else '') + ga)
 
 
 def html_escape(t):
@@ -968,6 +998,7 @@ def area_pref(pref_code: str):
             + '<p class="src" style="margin-top:14px">全国版は <a href="/khazard.php/">Kurage 土砂災害ハザードマップ</a>、'
               '地図で見るなら <a href="/khazard.php/map/">全国地図</a>、他県は <a href="/khazard.php/area/">地域一覧</a>。</p>'
             + '<p class="src">出典: 国土数値情報（土砂災害警戒区域データ A33）国土交通省 を加工して作成</p>')
+    body = _with_meta(body, "掲載: %s市区町村・%s区域" % (f"{len(lst):,}", f"{zones:,}"))
     head = _area_head(pref, "pref/" + pref_code, desc,
                       title="%sの土砂災害警戒区域｜市区町村別の指定状況 | Kurage" % pref)
     return HTMLResponse(head + _STYLE + _AREA_CSS + '</head><body><div class="wrap">' + body.replace('</h1>', '</h1>' + kbousai_link.bar('khazard-area', ''), 1) + kbousai_link.giin_links('khazard-area') + "</div></body></html>")
@@ -1106,7 +1137,7 @@ def area(slug: str):
                 % (full, f"{z:,}", f"{y:,}", f"{r:,}",
                    ("・指定予定%s" % f"{pl:,}") if pl else "",
                    f'{d["steep"]:,}', f'{d["debris"]:,}', f'{d["slide"]:,}'))
-        lead = ('<p class="lead">%s には土砂災害警戒区域が<strong>%s区域</strong>あります。'
+        lead = ('<p class="lead">国土交通省の土砂災害警戒区域データ（A33・2026-03-06時点）によると、%s には土砂災害警戒区域が<strong>%s区域</strong>あります。'
                 'そのうち<strong>特別警戒区域（レッドゾーン）が%s区域</strong>で、建築物の構造規制がかかります。'
                 '住所を入れると、その地点が区域の内か外か、現象と指定年月日まで返します。</p>'
                 % (full, f"{z:,}", f"{r:,}"))
@@ -1158,6 +1189,7 @@ def area(slug: str):
             + (_official_block(d["city_code"], pref + d["city"]) if is_ward else _official_block(code, full))
             + _howto_block(pref + d["city"] if is_ward else full)
             + _terms_block()
+            + _faq_block(faq)
             + sib_html
             + '<section class="doc"><h2>あわせて確認したい方へ</h2>'
               '<p><b>雨で怖いのは、がけだけではありません。</b>同じ住所で、'
@@ -1189,6 +1221,7 @@ def area(slug: str):
               '（全国179万区域のうち0.33%は合併前の旧市町村名のため、どの市区町村にも計上していません）。'
               + ('政令指定都市の区は、住所に書かれた区名で振り分けました（データ時点 2026-03-06）。' if is_ward else '')
               + '最終確認は自治体の最新のハザードマップでお願いします。</p>')
+    body = _with_meta(body, "%sの区域: %s（住所の文字列から数えた実測値）" % (full, f"{z:,}"))
     head = _area_head(full, canon, desc,
                       title="%sのハザードマップ（土砂災害）｜警戒区域%s区域を住所で判定 | Kurage"
                             % (full, f"{z:,}") if z else "%sのハザードマップ（土砂災害）｜指定区域なし | Kurage" % full,
@@ -1218,6 +1251,7 @@ def area_index():
             + '<div class="mwrap"><table class="mtbl"><tr><th>都道府県</th><th>市区町村</th>'
               '<th>区域数</th><th>うちレッド</th></tr>' + rows + '</table></div>'
             + '<p class="src">出典: 国土数値情報（土砂災害警戒区域データ A33）国土交通省 を加工して作成</p>')
+    body = _with_meta(body, "収録: 全国%s市区町村・%s区域" % (f"{len(MUNI):,}", f"{total:,}"))
     head = _area_head("地域一覧", "", desc, title="全国の土砂災害警戒区域｜都道府県・市区町村別の指定状況 | Kurage")
     return HTMLResponse(head + _STYLE + _AREA_CSS + '</head><body><div class="wrap">' + body.replace('</h1>', '</h1>' + kbousai_link.bar('khazard-area', ''), 1) + kbousai_link.giin_links('khazard-area') + "</div></body></html>")
 
