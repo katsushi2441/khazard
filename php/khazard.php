@@ -89,7 +89,8 @@ function kteiden_box_html() {
 
 
 $ch = curl_init($BACKEND . $path . $qs);
-$headers = array('X-Forwarded-Proto: https', 'X-Forwarded-Host: kurage.exbridge.jp');
+// 受けたホスト名をそのまま渡す（当社の計測を出すかどうかを、アプリ側がこれで決める）
+$headers = array('X-Forwarded-Proto: https', 'X-Forwarded-Host: ' . preg_replace('/[^A-Za-z0-9.:\-]/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
 if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) { $headers[] = 'X-Forwarded-For: ' . $_SERVER['HTTP_X_FORWARDED_FOR']; }
 elseif (!empty($_SERVER['REMOTE_ADDR'])) { $headers[] = 'X-Forwarded-For: ' . $_SERVER['REMOTE_ADDR']; }
 curl_setopt_array($ch, array(
@@ -114,9 +115,10 @@ foreach (explode("\r\n", substr($res, 0, $hsize)) as $h) {
 // 計測タグ(kurage系はsimpletrack)をHTMLにだけ差し込む
 $body = substr($res, $hsize);
 if (stripos((string)$status . implode('', headers_list()), 'text/html') !== false || strpos($body, '<!doctype html') === 0) {
-    $tag = '<script>(function(){var s=document.createElement("script");s.src="https://kurage.exbridge.jp/simpletrack.php?url="+encodeURIComponent(location.href)+"&ref="+encodeURIComponent(document.referrer);s.async=true;document.head.appendChild(s)})();</script>';
-    // 再販パートナー募集の枠（中身は kurage_web/partner-bar.js。kurage.exbridge.jp 以外では何も出さない）
-    $tag .= '<script src="https://kurage.exbridge.jp/partner-bar.js" defer></script>';
+    // 当社のアクセス計測と再販パートナー募集の枠は、当社の公開先でだけ読む（配布版を置いたサイトからは当社へ通信しない）
+    $__ours = (strtolower((string)preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? ''))) === 'kurage.exbridge.jp');
+    $tag = $__ours ? '<script>(function(){var s=document.createElement("script");s.src="https://kurage.exbridge.jp/simpletrack.php?url="+encodeURIComponent(location.href)+"&ref="+encodeURIComponent(document.referrer);s.async=true;document.head.appendChild(s)})();</script>' : '';
+    if ($__ours) $tag .= '<script src="https://kurage.exbridge.jp/partner-bar.js" defer></script>';
     $body = str_replace('</head>', $tag . '</head>', $body);
     // 電子書籍の案内（kurage.exbridge.jp だけ）。住所の判定結果（#r の入った枠）の直下に、ほかの画面は本文の最後に。地図の画面には出さない
     $__seg = strtok(trim($path, '/'), '/');

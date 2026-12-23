@@ -61,6 +61,34 @@ def fmt_designated(dt):
     return "不明" if dt.year >= 9999 else str(dt)
 
 app = FastAPI(title="Kurage 土砂災害ハザードマップ")
+
+
+# 当社のアクセス計測（GA・simpletrack）は当社の公開先（kurage.exbridge.jp）でだけ出す。
+# 配布版・自社サーバーに置いた版からは当社へ通信しない（HTML に書いてある計測タグを、当社の公開先以外では外して返す）。
+# 公開入口の php/*.php は、受けたホスト名を X-Forwarded-Host で渡してくる。
+_OUR_HOSTS = {"kurage.exbridge.jp"}
+_OUR_TRACKING = __import__("re").compile(
+    r'<script async src="https://www\.googletagmanager\.com/gtag/js\?id=G-BP0650KDFR"></script>'
+    r"|<script>window\.dataLayer=window\.dataLayer\|\|\[\];function gtag\(\)\{dataLayer\.push\(arguments\)\}gtag\('js',new Date\(\)\);gtag\('config','G-BP0650KDFR'\);</script>"
+    r"""|<script>\(function\(\)\{var s=document\.createElement\(['"]script['"]\);s\.src=['"]https://kurage\.exbridge\.jp/simpletrack\.php.*?\}\)\(\);</script>""")
+
+
+def _is_ours(request) -> bool:
+    h = request.headers.get("x-forwarded-host") or request.headers.get("host") or ""
+    return h.split(",")[0].strip().split(":")[0].lower() in _OUR_HOSTS
+
+
+@app.middleware("http")
+async def _our_tracking_only_on_our_site(request, call_next):
+    resp = await call_next(request)
+    if _is_ours(request) or "text/html" not in (resp.headers.get("content-type") or ""):
+        return resp
+    body = b"".join([chunk async for chunk in resp.body_iterator])
+    new = _OUR_TRACKING.sub("", body.decode("utf-8", "surrogateescape")).encode("utf-8", "surrogateescape")
+    from starlette.responses import Response as _R
+    out = _R(new, status_code=resp.status_code)
+    out.raw_headers = [(k, v) for k, v in resp.raw_headers if k.lower() != b"content-length"] + [(b"content-length", str(len(new)).encode())]
+    return out
 from app import distmode, kbousai_link  # noqa: E402  配布先で KURAGE_PUBLIC_ORIGIN を設定したときだけ働く
 distmode.install(app)
 _rate = {}
